@@ -17,6 +17,10 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@opentelemetry/api-logs": "^0.208.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.208.0",
+    "@opentelemetry/resources": "^2.12.1",
+    "@opentelemetry/sdk-logs": "^0.208.0",
     "@prisma/client": "^6.17.0",
     "@prisma/extension-accelerate": "^2.0.2",
     "@radix-ui/react-dialog": "^1.0.5",
@@ -30,6 +34,8 @@
     "ioredis": "^5.4.1",
     "lucide-react": "^0.545.0",
     "next": "15.5.4",
+    "posthog-js": "^1.458.4",
+    "posthog-node": "^6.8.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "tailwind-merge": "^2.2.0",

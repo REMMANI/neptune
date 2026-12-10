@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -171,6 +172,7 @@ export function LiveCustomizer({ session, dealer, initialConfig, externalDealerI
         throw new Error('Failed to publish');
       }
 
+      posthog.capture('customizations_published');
       setHasChanges(false);
       toast({
         title: "Published Successfully",
@@ -197,9 +199,12 @@ export function LiveCustomizer({ session, dealer, initialConfig, externalDealerI
         method: 'POST',
         credentials: 'include',
       });
+      posthog.capture('admin_logged_out');
+      posthog.reset();
       router.push('/admin/login');
     } catch (error) {
       console.error('Logout error:', error);
+      posthog.reset();
       router.push('/admin/login');
     }
   };

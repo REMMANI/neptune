@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { validateDealerCredentials, createSession } from '@/lib/auth';
 import { getCurrentTenant } from '@/lib/tenant';
+import { logToPostHog } from '@/lib/posthog-logs';
 
 const DealerLoginSchema = z.object({
   email: z.string().email(),
@@ -16,6 +17,7 @@ export async function POST(request: NextRequest) {
     // Validate dealer credentials
     const admin = await validateDealerCredentials(email, password);
     if (!admin) {
+      logToPostHog('warn', 'admin login rejected: invalid credentials', { endpoint: '/api/admin/login' });
       return NextResponse.json(
         { error: 'Invalid credentials' },
         { status: 401 }
@@ -35,6 +37,12 @@ export async function POST(request: NextRequest) {
 
     
     const sessionToken = await createSession(admin);
+
+    logToPostHog('info', 'admin login succeeded', {
+      endpoint: '/api/admin/login',
+      posthogDistinctId: admin.id,
+      dealer_id: admin.dealerId,
+    });
 
     // Set secure HTTP-only cookie
     const response = NextResponse.json({

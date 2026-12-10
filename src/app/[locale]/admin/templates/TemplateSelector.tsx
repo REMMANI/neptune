@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -73,6 +74,12 @@ export function TemplateSelector({ session, dealerId }: TemplateSelectorProps) {
       if (!response.ok) {
         throw new Error('Failed to select template');
       }
+
+      const selected = templates.find((t) => t.id === templateId);
+      posthog.capture('template_selected', {
+        template_id: templateId,
+        template_name: selected?.name,
+      });
 
       toast({
         title: 'Template Selected',
