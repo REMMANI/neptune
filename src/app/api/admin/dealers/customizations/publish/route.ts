@@ -3,6 +3,7 @@ import { revalidateTag } from 'next/cache';
 import { getSessionFromRequest, isAuthenticatedForDealer } from '@/lib/auth';
 import { findDealerById, getCustomization, publishDraftCustomization } from '@/lib/db';
 import { invalidateDealerCache } from '@/lib/config';
+import { logToPostHog } from '@/lib/posthog-logs';
 
 export async function POST(
   request: NextRequest
@@ -48,6 +49,11 @@ export async function POST(
     revalidateTag(`dealer:${dealerId}`);
     revalidateTag(`cms:bundle:${dealerId}`);
 
+    logToPostHog('info', 'customization published', {
+      endpoint: '/api/admin/dealers/customizations/publish',
+      posthogDistinctId: dealerId,
+    });
+
     return NextResponse.json({
       success: true,
       data: result,
@@ -55,6 +61,10 @@ export async function POST(
     });
   } catch (error) {
     console.error('Admin publish error:', error);
+    logToPostHog('error', 'customization publish failed', {
+      endpoint: '/api/admin/dealers/customizations/publish',
+      error_type: error instanceof Error ? error.name : 'unknown',
+    });
     return NextResponse.json(
       { error: 'Failed to publish customization' },
       { status: 500 }

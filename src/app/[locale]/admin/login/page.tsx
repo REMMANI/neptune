@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,12 +32,23 @@ export default function AdminLogin() {
       });
 
       if (response.ok) {
+        const data = await response.json().catch(() => null);
+        if (data?.user?.id) {
+          posthog.identify(data.user.id, {
+            email: data.user.email,
+            name: data.user.name,
+            dealer_id: data.user.dealerId,
+          });
+        }
+        posthog.capture('admin_logged_in');
         router.push('/admin/dashboard');
       } else {
         const data = await response.json();
+        posthog.capture('admin_login_failed', { status: response.status });
         setError(data.error || 'Login failed');
       }
     } catch (error) {
+      posthog.capture('admin_login_failed', { reason: 'network_error' });
       setError('Network error. Please try again.');
     } finally {
       setLoading(false);
